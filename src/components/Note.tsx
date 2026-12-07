@@ -1,5 +1,6 @@
 import Button from 'react-bootstrap/Button';
 import Collapse from 'react-bootstrap/Collapse';
+import Tip from './Tip';
 import { 
     GoBook as BookIcon,
     GoPencil as EditIcon,
@@ -26,20 +27,23 @@ const Note = ({timer, time, open, readMode, openNote, readNote, addNote}: NotePr
             onExit={() => addNote(timer.id, (document.getElementById(`note-text-${timer.id}`) as HTMLInputElement).value)}>
             <div id={`note-${timer.id}`} className="timer-note">
                 <h6><span className="time active">{`${time}`}</span>
-                    <Button className="close rounded-circle" variant="light"
-                        title='Close note'
-                        onClick={() => openNote()}><XmarkIcon /></Button>
-                    <Button className="book rounded-circle" variant="light"
-                        title={readMode ? 'Switch to write mode' : 'Switch to read mode'}
+                    <Tip text="Close note"><Button className="close rounded-circle" variant="light"
+                        aria-label="Close note"
+                        onClick={() => openNote()}><XmarkIcon /></Button></Tip>
+                    <Tip text={readMode ? 'Switch to write mode' : 'Switch to read mode'}><Button className="book rounded-circle" variant="light"
+                        aria-label={readMode ? 'Switch to write mode' : 'Switch to read mode'}
                         onClick={() => readNote()}>
                             {readMode ? <EditIcon /> : <BookIcon />}
-                    </Button>
-                    <Button className="trash rounded-circle" variant="light"
-                        title='Delete note'
+                    </Button></Tip>
+                    <Tip text="Delete note"><Button className="trash rounded-circle" variant="light"
+                        aria-label="Delete note"
                         onClick={() => {
+                            // Leave read mode first, otherwise the rendered (read-only) copy of the old note stays in the DOM
+                            if (readMode) readNote();
                             (document.getElementById(`note-text-${timer.id}`) as HTMLInputElement).value = '';
+                            addNote(timer.id, '');
                             openNote()}
-                        }><TrashIcon /></Button>
+                        }><TrashIcon /></Button></Tip>
                     <span className="name">
                         {
                             timer.name.length == 0 ? "Note" : 

@@ -8,6 +8,7 @@ declare global {
             openExternal: (url: string) => void;
             showNotification: (id: string, title: string, body: string) => void;
             closeNotification: (id: string) => void;
+            getSystemTzOffset: () => number | null;
             versions: {
                 node: string;
                 electron: string;
@@ -31,6 +32,7 @@ contextBridge.exposeInMainWorld('electron', {
     showNotification: (id: string, title: string, body: string) => {
         ipcRenderer.sendSync('show-notification', { id, title, body });
     },
+    getSystemTzOffset: (): number | null => ipcRenderer.sendSync('get-system-tz-offset'),
     closeNotification: (id: string) => {
         ipcRenderer.send('close-notification', id);
     },

@@ -4,6 +4,7 @@ import TimeButtons from './TimeButtons';
 import TimerControl from './TimerControl';
 import Note from './Note';
 import Clock from './Clock';
+import Tip from './Tip';
 import { FaBell as BellIcon } from 'react-icons/fa6';
 import defaultAlarm from '../../assets/default.mp3';
 import bonusAlarm from '../../assets/bonus.mp3';
@@ -28,11 +29,13 @@ type TimerProps = {
         addNote: (id: string, note: string) => void, 
         updateName: (id: string, name: string) => void, 
     },
-    settings: Preferences
+    settings: Preferences,
+    isFirst: boolean,
+    isLast: boolean,
 };
 
 
-const Timer = ({timer, events, settings}: TimerProps) => {
+const Timer = ({timer, events, settings, isFirst, isLast}: TimerProps) => {
 
     const {
             onDelete, 
@@ -335,13 +338,15 @@ const Timer = ({timer, events, settings}: TimerProps) => {
                 </div>
                 <TimeButtons onWind={windTimeUp} showClock={showClock} clockOpen={clockOpen} timerId={timer.id}/>
                 <span className={`bell${getBell()}`}>
+                    {/* tooltip anchors to this tight wrapper; the outer span has large asymmetric padding */}
+                    <Tip text="Clear"><span className="bell-icon">
                     <BellIcon
-                        title='Clear'
                         onClick={(e) => {
                             const bell = (e.target as Element).closest('span.bell');
                             if (bell) silenceAlarm(bell as HTMLElement);
                         }}
                     />
+                    </span></Tip>
                 </span>
             </div>
             <ProgressBar now={time.init > 0 ? time.time/time.init*100: 0} />
@@ -351,6 +356,7 @@ const Timer = ({timer, events, settings}: TimerProps) => {
                     reset={resetTime} makeRecursive={makeRecursive}
                     openNote={openNote} open={noteOpen}
                     updateName={updateName}
+                    isFirst={isFirst} isLast={isLast}
                 />
             </div>
         </div>
