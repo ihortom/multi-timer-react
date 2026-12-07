@@ -1,3 +1,4 @@
+import path from 'node:path';
 import type { ForgeConfig } from '@electron-forge/shared-types';
 import { MakerDMG } from '@electron-forge/maker-dmg';
 import { AutoUnpackNativesPlugin } from '@electron-forge/plugin-auto-unpack-natives';
@@ -11,7 +12,10 @@ import appPackage from './package.json';
 
 const appName = appPackage.productName;
 const appVersion = appPackage.version;
-const appArch = process.arch;
+// A universal build stitches separately packaged arm64 and x64 apps together. Forge's
+// fuses plugin must then leave the ad-hoc signatures alone (re-signing would make the two
+// slices differ and break the merge); postPackage signs the final merged app instead.
+const isUniversalBuild = process.argv.some((arg) => arg.includes('universal'));
 const appCopyright = `Copyright © ${new Date().getFullYear()} ${appPackage.author}`;
 
 const config: ForgeConfig = {
@@ -59,15 +63,30 @@ const config: ForgeConfig = {
                 );
             }
         },
+        // out/make keeps DMGs from earlier runs (other archs and versions),
+        // so list exactly what this run produced.
+        postMake: async (_forgeConfig, makeResults) => {
+            console.log('\nBuilt in this run:');
+            for (const { arch, artifacts } of makeResults) {
+                for (const artifact of artifacts) {
+                    console.log(`  [${arch}] ${path.relative(process.cwd(), artifact)}`);
+                }
+            }
+            return makeResults;
+        },
     },
     makers: [
-        new MakerDMG({
-            name: `${appName}_v${appVersion}_${appArch}`,
+        // Resolved per target arch so that x64, arm64 and universal builds
+        // produce distinct DMG names instead of overwriting each other.
+        // The name doubles as the macOS volume name, which is limited to 27 characters,
+        // so "universal" is shortened.
+        new MakerDMG((arch) => ({
+            name: `${appName}_v${appVersion}_${arch === 'universal' ? 'univ' : arch}`,
             icon: './assets/multi-timer.icns',
             background: './assets/installer.png',
             overwrite: true,
             format: 'ULFO',
-        })
+        }))
     ],
     plugins: [
         new AutoUnpackNativesPlugin({}),
@@ -91,6 +110,7 @@ const config: ForgeConfig = {
         // at package time, before code signing the application
         new FusesPlugin({
         version: FuseVersion.V1,
+        resetAdHocDarwinSignature: isUniversalBuild ? false : undefined,
         [FuseV1Options.RunAsNode]: false,
         [FuseV1Options.EnableCookieEncryption]: false,
         [FuseV1Options.EnableNodeOptionsEnvironmentVariable]: false,

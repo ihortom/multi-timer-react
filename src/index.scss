@@ -21,6 +21,7 @@
 @import 'bootstrap/scss/alert';
 @import 'bootstrap/scss/progress';
 @import 'bootstrap/scss/spinners';
+@import 'bootstrap/scss/tooltip';
 
 // Helpers + utilities API (generates utility classes: text-center, text-muted, rounded-circle, d-none, etc.)
 @import 'bootstrap/scss/helpers';
@@ -187,6 +188,10 @@ body {
                 width: 1.2rem;
                 height: 1.2rem;
             }
+        }
+        .bell .bell-icon {
+            display: inline-block;
+            line-height: 0;
         }
         .bell.active {
             color: var(--bs-success);
@@ -490,6 +495,69 @@ body {
         }
         .toggle-switch-switch {
             right: 0px;
+        }
+    }
+}
+
+// Menu button tooltips
+.tooltip {
+    --bs-tooltip-font-size: 0.75rem;
+    --bs-tooltip-padding-x: 0.5rem;
+    --bs-tooltip-padding-y: 0.25rem;
+    --bs-tooltip-border-radius: 0.35rem;
+    --bs-tooltip-opacity: 1;
+    --bs-tooltip-bg: #0b4651;
+    --bs-tooltip-color: #e9f7fa;
+    .tooltip-inner {
+        border: 1px solid $menu-button-color-active;
+    }
+    // Arrow with the same outline: ::before is the outer (border-coloured) triangle,
+    // ::after a slightly smaller one in the background colour that also covers the box border under it.
+    &.bs-tooltip-bottom, &.bs-tooltip-auto[data-popper-placement^="bottom"] {
+        .tooltip-arrow::before {
+            border-bottom-color: $menu-button-color-active;
+        }
+        .tooltip-arrow::after {
+            content: "";
+            position: absolute;
+            bottom: -1px;
+            left: 1.5px;
+            border-style: solid;
+            border-color: transparent;
+            border-width: 0 calc(var(--bs-tooltip-arrow-width) / 2 - 1.5px) calc(var(--bs-tooltip-arrow-height) - 1.5px);
+            border-bottom-color: var(--bs-tooltip-bg);
+        }
+    }
+    &.bs-tooltip-top, &.bs-tooltip-auto[data-popper-placement^="top"] {
+        .tooltip-arrow::before {
+            border-top-color: $menu-button-color-active;
+        }
+        .tooltip-arrow::after {
+            content: "";
+            position: absolute;
+            top: -1px;
+            left: 1.5px;
+            border-style: solid;
+            border-color: transparent;
+            border-width: calc(var(--bs-tooltip-arrow-height) - 1.5px) calc(var(--bs-tooltip-arrow-width) / 2 - 1.5px) 0;
+            border-top-color: var(--bs-tooltip-bg);
+        }
+    }
+}
+
+// Dark mode: keep the light buttons (Note, Recursive) bright on hover instead of dark grey
+[data-bs-theme="dark"] .timer .timer-control .btn-group .btn-light:hover,
+[data-bs-theme="dark"] .timer .clock .btn-group .btn-light:hover {
+    background-color: var(--bs-btn-hover-bg);
+    border-color: var(--bs-btn-hover-border-color);
+}
+
+// Dark mode: Note buttons get a subtle filled look like in light mode (no bright ring)
+[data-bs-theme="dark"] .timer .timer-note h6 {
+    .close, .trash, .book {
+        border-color: var(--bs-secondary-bg);
+        &:hover {
+            border-color: var(--bs-border-color);
         }
     }
 }

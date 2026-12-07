@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Tip from './Tip';
 import Button from 'react-bootstrap/Button';
 import ButtonGroup from 'react-bootstrap/ButtonGroup';
 import ButtonToolbar from 'react-bootstrap/ButtonToolbar';
@@ -27,12 +28,14 @@ type TimerControlProps = {
     onDelete: (id: string) => void, 
     onDown: (id: string) => void,
     onUp: (id: string) => void, 
+    isFirst: boolean,
+    isLast: boolean,
 };
 
         
 const TimerControl = 
     ({timer, time, open, 
-    reset, makeRecursive, updateName, openNote, onDelete, onDown, onUp}: TimerControlProps) => {
+    reset, makeRecursive, updateName, openNote, onDelete, onDown, onUp, isFirst, isLast}: TimerControlProps) => {
 
     const [del, pressDel] = useState(false);
 
@@ -54,18 +57,18 @@ const TimerControl =
                     />
                 </InputGroup>
                 <ButtonGroup size="sm" aria-label="First group">
-                    <Button className="stop-timer" variant="danger" onClick={() => reset()} title="Reset"><StopIcon /></Button>{' '}
-                    <Button variant={`${timer.note.length === 0 ? "light" : "warning"}`} title="Note"
+                    <Tip text="Reset"><Button className="stop-timer" variant="danger" onClick={() => reset()} aria-label="Reset"><StopIcon /></Button></Tip>{' '}
+                    <Tip text="Note"><Button variant={`${timer.note.length === 0 ? "light" : "warning"}`} aria-label="Note"
                         onClick={() => openNote()}
                         aria-controls={`note-${timer.id}`}
                         aria-expanded={open}
-                    ><NoteIcon /></Button>{' '}
-                    <Button variant={`${time.recursive ? "info" : "light"}`} onClick={() => makeRecursive()} title="Recursive"><RecursiveIcon /></Button>{' '}
+                    ><NoteIcon /></Button></Tip>{' '}
+                    <Tip text="Recursive"><Button variant={`${time.recursive ? "info" : "light"}`} onClick={() => makeRecursive()} aria-label="Recursive"><RecursiveIcon /></Button></Tip>{' '}
                 </ButtonGroup>
                 <ButtonGroup size="sm" aria-label="First group">
-                    <Button variant="secondary" onClick={() => onUp(timer.id)} title="Move up"><ArrowUpIcon /></Button>{' '}
-                    <Button variant="secondary" onClick={() => onDown(timer.id)} title="Move down"><ArrowDownIcon /></Button>{' '}
-                    <Button variant="danger"
+                    <Tip text="Move up"><Button variant="secondary" disabled={isFirst} onClick={() => onUp(timer.id)} aria-label="Move up"><ArrowUpIcon /></Button></Tip>{' '}
+                    <Tip text="Move down"><Button variant="secondary" disabled={isLast} onClick={() => onDown(timer.id)} aria-label="Move down"><ArrowDownIcon /></Button></Tip>{' '}
+                    <Tip text={del ? "Confirm deletion" : "Delete"} placement="bottom-end"><Button variant="danger"
                         onClick={() => {
                             pressDel(!del);
                             if (del) {
@@ -74,8 +77,8 @@ const TimerControl =
                             }
                         }}
                         onPointerLeave={() => pressDel(false)}
-                        title={del ? "Confirm deletion" : "Delete"}>{ del ? <TrashIcon /> : <XmarkIcon />}
-                    </Button>
+                        aria-label={del ? "Confirm deletion" : "Delete"}>{ del ? <TrashIcon /> : <XmarkIcon />}
+                    </Button></Tip>
                 </ButtonGroup>
             </ButtonToolbar>
         </div>

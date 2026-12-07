@@ -5,6 +5,7 @@ import FormControl from 'react-bootstrap/FormControl';
 import Dropdown from 'react-bootstrap/Dropdown';
 import DropdownButton from 'react-bootstrap/DropdownButton';
 import { GoClock as ClockIcon } from 'react-icons/go';
+import { wallHours, wallMinutes, wallToday, ONE_DAY } from '../wallClock';
 
 
 type ClockProps = {
@@ -19,6 +20,11 @@ type ClockProps = {
 };
 
 
+// Convert typed hours to 0-23. In 12-hour mode 12 AM is 0 and 12 PM is 12.
+const to24Hour = (hours: number, format: string): number =>
+    format === '24H' ? hours : (hours % 12) + (format === 'PM' ? 12 : 0);
+
+
 const Clock = ({open, timerId, time, countdown, duodecimalClock,
                 getTime, setHoursElement, setMinutesElement}: ClockProps) => {
 
@@ -26,13 +32,13 @@ const Clock = ({open, timerId, time, countdown, duodecimalClock,
 
     const [clockFormat, setClockFormat] = useState(() => {
         const current = new Date();
-        const duoType = current.getHours() > 12 ? 'PM' : 'AM';
+        const duoType = wallHours(current) >= 12 ? 'PM' : 'AM';
         return duodecimalClock ? duoType : '24H';
     });
 
     useEffect(() => {
         const current = new Date();
-        const duoType = current.getHours() > 12 ? 'PM' : 'AM';
+        const duoType = wallHours(current) >= 12 ? 'PM' : 'AM';
         setClockFormat(duodecimalClock ? duoType : '24H');
     }, [duodecimalClock]);
 
@@ -48,7 +54,6 @@ const Clock = ({open, timerId, time, countdown, duodecimalClock,
     }, [clockFormat]);
 
     const validateHours = (element: HTMLInputElement) => {
-        const now = new Date();
         if (element.value == '') {
             element.className = "hours form-control";
             return true;
@@ -66,10 +71,7 @@ const Clock = ({open, timerId, time, countdown, duodecimalClock,
                     return false;
                 }
                 else {
-                    now.setHours(hours);
-                    now.setMinutes(minutes);
-                    now.setSeconds(0);
-                    setTime(now);
+                    setTime(wallToday(hours, minutes));
                     element.className = "hours form-control";
                     if (hours > 9 || element.value.length >= 2) {
                         (element.nextElementSibling as HTMLInputElement).focus();
@@ -85,16 +87,10 @@ const Clock = ({open, timerId, time, countdown, duodecimalClock,
                 }
                 else {
                     if (clockFormat === 'AM') {
-                        now.setHours(hours);
-                        now.setMinutes(minutes);
-                        now.setSeconds(0);
-                        setTime(now);
+                        setTime(wallToday(to24Hour(hours, 'AM'), minutes));
                     }
                     else {
-                        now.setHours(hours + 12);
-                        now.setMinutes(minutes);
-                        now.setSeconds(0);
-                        setTime(now);
+                        setTime(wallToday(to24Hour(hours, 'PM'), minutes));
                     }
                     element.className = "hours form-control";
                     if (hours > 9 || element.value.length >= 2) {
@@ -107,12 +103,8 @@ const Clock = ({open, timerId, time, countdown, duodecimalClock,
     };
 
     const validateMinutes = (element: HTMLInputElement) => {
-        const now = new Date();
         if (element.value == '') {
-            now.setHours(clockTime.getHours());
-            now.setMinutes(0);
-            now.setSeconds(0);
-            setTime(now);
+            setTime(wallToday(wallHours(clockTime), 0));
             element.className = "hours form-control";
             return true;
         }
@@ -127,10 +119,7 @@ const Clock = ({open, timerId, time, countdown, duodecimalClock,
                 const hours = /^(\d+)$/
                     .test((element.previousElementSibling as HTMLInputElement).value) ? 
                     parseInt((element.previousElementSibling as HTMLInputElement).value) : 0
-                clockFormat === '24H' || clockFormat == 'AM' ? now.setHours(hours) : now.setHours(hours + 12)
-                now.setMinutes(minutes);
-                now.setSeconds(0);
-                setTime(now);
+                setTime(wallToday(to24Hour(hours, clockFormat), minutes));
                 element.className = "minutes form-control";
                 return true;
             }
@@ -157,16 +146,11 @@ const Clock = ({open, timerId, time, countdown, duodecimalClock,
                 min.value = '';
             }
             else {
-                let hours = time.getHours();
-                const minutes = time.getMinutes();
+                let hours = wallHours(time);
+                const minutes = wallMinutes(time);
                 if (clockFormat !== '24H') {
-                    if (hours > 12) {
-                        hours = time.getHours() - 12;
-                        setClockFormat('PM');
-                    }
-                    else {
-                        setClockFormat('AM');
-                    }
+                    setClockFormat(hours >= 12 ? 'PM' : 'AM');
+                    hours = hours % 12 || 12;
                 }
 
                 hrs.value = hours < 10 ? '0' + hours : hours.toString();
@@ -183,15 +167,9 @@ const Clock = ({open, timerId, time, countdown, duodecimalClock,
                 getTime(clockTime);
             }
             else if (!active) {     // clock set previous days or time is ealier than current time
-                const d = new Date();
-                const clockTimeStr = clockTime.toTimeString().slice(0,8);
-                const curentTimeStr = d.toTimeString().slice(0,8);
-                if (clockTimeStr > curentTimeStr) {
-                    getTime(new Date(clockTime.setDate(d.getDate())));
-                }
-                else {
-                    getTime(new Date(clockTime.setDate(d.getDate() + 1)));
-                }
+                // Time of day is already past: schedule it for tomorrow
+                const target = wallToday(wallHours(clockTime), wallMinutes(clockTime));
+                getTime(target > new Date() ? target : new Date(target.getTime() + ONE_DAY));
             }
         }
     }, [open]);

@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import type { JSX } from 'react';
 import Button from 'react-bootstrap/Button';
+import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
+import Tooltip from 'react-bootstrap/Tooltip';
 
 
 export type MenuItemProps = {
@@ -42,9 +44,14 @@ const MenuItem = ({menuItem, events}: MenuItemProps) => {
     }, [hide]);
 
     return (
+        <OverlayTrigger
+            placement="bottom"
+            delay={{ show: 400, hide: 0 }}
+            overlay={<Tooltip id={`menu-tooltip-${menuItem.id}`}>{menuItem.title}</Tooltip>}
+        >
         <Button size="lg"
             disabled={menuItem.disabled} 
-            title={menuItem.title}
+            aria-label={menuItem.title}
             variant={`${menuItem.pressed && menuItem.togglable ? 'info' : 'light' }`}
             onClick={() => {
                 events.onClick(menuItem.id);
@@ -78,6 +85,7 @@ const MenuItem = ({menuItem, events}: MenuItemProps) => {
         >
             {menuItem.text}
         </Button>
+        </OverlayTrigger>
     );
 };
 

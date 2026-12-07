@@ -22,7 +22,9 @@ type TimersProps = {
 
 
 const Timers = (props: TimersProps) => {
-    
+
+    const visibleIds = props.timers.filter(t => t.visible).map(t => t.id);
+
     return (
         <section id="timers">
             <Stack direction="vertical" gap={1}>
@@ -34,6 +36,8 @@ const Timers = (props: TimersProps) => {
                                 timer={timer}
                                 events={props.events}
                                 settings={props.settings}
+                                isFirst={timer.id === visibleIds[0]}
+                                isLast={timer.id === visibleIds[visibleIds.length - 1]}
                             />
                         )
                     }

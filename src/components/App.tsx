@@ -273,27 +273,21 @@ const App = () => {
         }
     };
 
-    const moveTimerUp = (id: string) => {
-        const indexOfThisTimer = timers.findIndex(timer => timer.id === id);
-        if (indexOfThisTimer > 0) {
-            const thisTimer = timers[indexOfThisTimer];
-            const prevTimer = timers[indexOfThisTimer - 1];
-            const a1 = timers.slice(0, indexOfThisTimer - 1);
-            const a2 = timers.slice(indexOfThisTimer + 1, timers.length);
-            setTimers([...a1, thisTimer, prevTimer, ...a2]);
-        }
+    // Swap a timer with the nearest visible neighbour in the given direction
+    const moveTimer = (id: string, step: -1 | 1) => {
+        const from = timers.findIndex(timer => timer.id === id);
+        if (from < 0) return;
+        let to = from + step;
+        while (to >= 0 && to < timers.length && !timers[to].visible) to += step;
+        if (to < 0 || to >= timers.length) return;
+        const reordered = [...timers];
+        [reordered[from], reordered[to]] = [reordered[to], reordered[from]];
+        setTimers(reordered);
     };
 
-    const moveTimerDown = (id: string) => {
-        const indexOfThisTimer = timers.findIndex(timer => timer.id === id);
-        if (indexOfThisTimer >= 0 && indexOfThisTimer < timers.length - 1) {
-            const thisTimer = timers[indexOfThisTimer];
-            const nextTimer = timers[indexOfThisTimer + 1];
-            const a1 = timers.slice(0, indexOfThisTimer);
-            const a2 = timers.slice(indexOfThisTimer + 2, timers.length);
-            setTimers([...a1, nextTimer, thisTimer, ...a2]);
-        }
-    };
+    const moveTimerUp = (id: string) => moveTimer(id, -1);
+
+    const moveTimerDown = (id: string) => moveTimer(id, 1);
 
     const dragTimerStart = (id: string, e: React.DragEvent) => {
         const indexOfThisTimer = timers.findIndex(timer => timer.id === id);

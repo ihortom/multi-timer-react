@@ -1,15 +1,24 @@
 {
     "name": "multi-timer-react",
     "productName": "Multi-Timer",
-    "version": "2.2.0",
+    "version": "2.3.0",
     "author": "Ihor Tomilenko",
     "license": "MIT",
     "description": "Manage your time when multitasking",
     "keywords": [],
     "main": ".webpack/main",
+    "engines": {
+        "node": "^24"
+    },
     "scripts": {
         "start": "electron-forge start",
+        "premake": "npm rebuild macos-alias fs-xattr",
+        "clean": "rm -rf out",
         "make": "NODE_ENV=production electron-forge make",
+        "make:mac-universal": "npm run premake && NODE_ENV=production electron-forge make --platform=darwin --arch=universal",
+        "make:mac-arm64": "npm run premake && NODE_ENV=production electron-forge make --platform=darwin --arch=arm64",
+        "make:mac-x64": "npm run premake && NODE_ENV=production electron-forge make --platform=darwin --arch=x64",
+        "make:mac-all": "npm run premake && NODE_ENV=production electron-forge make --platform=darwin --arch=arm64,x64,universal",
         "analyze": "rm -rf .webpack out && ANALYZE=true NODE_ENV=production electron-forge package"
     },
     "devDependencies": {
